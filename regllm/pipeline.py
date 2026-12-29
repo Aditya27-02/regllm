@@ -135,6 +135,7 @@ class BuildConfig:
     crosswalk_path: Path | None = None
 
     def __post_init__(self) -> None:
+        self.templates.validate()
         limit = self.llm_max_failures
         if limit is not None and (type(limit) is not int or limit < 0):
             raise ValueError("--llm-max-failures must be a non-negative integer")

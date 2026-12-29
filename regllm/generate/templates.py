@@ -69,6 +69,22 @@ class TemplateConfig:
     include_context: bool = True
     max_items_per_template: int = 3
 
+    def validate(self) -> None:
+        """Check template names and limits without loading any provisions."""
+        limit = self.max_items_per_template
+        if isinstance(limit, bool) or not isinstance(limit, int) or limit < 1:
+            raise ValueError(
+                f"max_items_per_template must be an integer of at least 1, got {limit!r}"
+            )
+        unknown = set(self.templates) - set(ALL_TEMPLATES)
+        if unknown:
+            raise ValueError(
+                f"unknown template(s): {', '.join(sorted(unknown))}; "
+                f"choose from {', '.join(ALL_TEMPLATES)}"
+            )
+        if not self.templates:
+            raise ValueError("at least one template is required")
+
 
 def _label(p: Provision) -> str:
     return f"{p.citation} ({p.title})"
@@ -90,19 +106,7 @@ class TemplateGenerator:
     ) -> None:
         self.crosswalk = crosswalk
         self.config = config or TemplateConfig()
-        limit = self.config.max_items_per_template
-        if isinstance(limit, bool) or not isinstance(limit, int) or limit < 1:
-            raise ValueError(
-                f"max_items_per_template must be an integer of at least 1, got {limit!r}"
-            )
-        unknown = set(self.config.templates) - set(ALL_TEMPLATES)
-        if unknown:
-            raise ValueError(
-                f"unknown template(s): {', '.join(sorted(unknown))}; "
-                f"choose from {', '.join(ALL_TEMPLATES)}"
-            )
-        if not self.config.templates:
-            raise ValueError("at least one template is required")
+        self.config.validate()
 
     # ---------------------------------------------------------------- public
 

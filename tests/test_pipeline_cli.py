@@ -497,3 +497,19 @@ def test_build_never_overwrites_existing_citation_jurisdictions(pair_everything,
     records = build([_TwoJurisdictions()]).records
     (cross,) = [r for r in records if r.citations == list(own)]
     assert cross.metadata["citation_jurisdictions"] == own
+
+
+@pytest.mark.parametrize(
+    ("flag", "value", "message"),
+    [
+        ("--max-items", "0", "max_items_per_template"),
+        ("--templates", "definiton", "unknown template"),
+    ],
+)
+def test_build_checks_template_options_before_reading_sources(
+    tmp_path, capsys, flag, value, message
+):
+    out = tmp_path / "out"
+    assert main(["build", str(tmp_path / "missing"), "-o", str(out), flag, value]) == 1
+    assert message in capsys.readouterr().err
+    assert not out.exists()
